@@ -6,15 +6,15 @@
 <title>Exam Prep Live Dashboard</title>
 <style>
   :root {
-    --black: #000000;
-    --black-2: #141414;
-    --black-3: #222222;
-    --white: #ffffff;
-    --offwhite: #f4f4f5;
-    --border-dark: #333333;
-    --border-light: #d4d4d8;
-    --muted-light: #a1a1aa;
-    --muted-dark: #52525b;
+    --bg: #ffffff;
+    --surface: #f4f4f5;
+    --surface-2: #e4e4e7;
+    --text: #000000;
+    --muted: #52525b;
+    --border: #d4d4d8;
+    --strong-border: #000000;
+    --btn-pri-bg: #000000;
+    --btn-pri-fg: #ffffff;
     --green: #16a34a;
     --green-bg: #dcfce7;
     --green-text: #14532d;
@@ -22,77 +22,120 @@
     --red-bg: #fee2e2;
     --red-text: #7f1d1d;
   }
+  body.dark {
+    --bg: #000000;
+    --surface: #121214;
+    --surface-2: #202024;
+    --text: #ffffff;
+    --muted: #a1a1aa;
+    --border: #2e2e34;
+    --strong-border: #ffffff;
+    --btn-pri-bg: #ffffff;
+    --btn-pri-fg: #000000;
+    --green: #22c55e;
+    --green-bg: rgba(34, 197, 94, 0.16);
+    --green-text: #86efac;
+    --red: #ef4444;
+    --red-bg: rgba(239, 68, 68, 0.16);
+    --red-text: #fca5a5;
+  }
+
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: var(--white);
-    color: var(--black);
+    background: var(--bg);
+    color: var(--text);
     line-height: 1.55;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
     overflow-x: hidden;
+    transition: background 0.2s, color 0.2s;
   }
 
-  /* Header (Black) */
+  .top-sticky {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--bg);
+  }
+
   header {
-    background: var(--black);
-    color: var(--white);
-    border-bottom: 1px solid var(--border-dark);
+    background: var(--bg);
+    color: var(--text);
+    border-bottom: 1px solid var(--border);
     padding: 12px 18px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    position: sticky;
-    top: 0;
-    z-index: 40;
   }
-  .brand h1 { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em; }
-  .brand p { font-size: 0.76rem; color: var(--muted-light); }
-  .stats-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .brand h1 { font-size: 1.05rem; font-weight: 800; letter-spacing: -0.01em; }
+  .brand p { font-size: 0.76rem; color: var(--muted); }
+  .stats-bar { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
   .pill {
-    background: var(--black-2);
-    border: 1px solid var(--border-dark);
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 8px;
     padding: 5px 10px;
     font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--white);
+    font-weight: 700;
   }
-  .pill span { color: var(--muted-light); font-weight: 400; margin-right: 4px; }
+  .pill span { color: var(--muted); font-weight: 400; margin-right: 4px; }
 
   /* Buttons */
   .btn {
-    background: var(--white);
-    color: var(--black);
-    border: 1.5px solid var(--black);
+    background: var(--bg);
+    color: var(--text);
+    border: 1.5px solid var(--strong-border);
     border-radius: 8px;
-    padding: 8px 13px;
-    font-size: 0.84rem;
-    font-weight: 600;
+    padding: 7px 12px;
+    font-size: 0.82rem;
+    font-weight: 700;
     cursor: pointer;
     transition: 0.15s;
-    min-height: 38px;
+    min-height: 36px;
   }
-  .btn:hover:not(:disabled) { background: var(--offwhite); }
+  .btn:hover:not(:disabled) { background: var(--surface); }
   .btn:disabled { opacity: 0.38; cursor: not-allowed; }
   .btn-primary {
-    background: var(--black);
-    color: var(--white);
-    border-color: var(--black);
+    background: var(--btn-pri-bg);
+    color: var(--btn-pri-fg);
+    border-color: var(--btn-pri-bg);
   }
-  .btn-primary:hover:not(:disabled) { background: var(--black-3); }
-  .btn-dark-outline {
-    background: var(--black-2);
-    color: var(--white);
-    border: 1px solid var(--border-dark);
-    padding: 6px 11px;
-    min-height: 34px;
-    font-size: 0.78rem;
+  .btn-primary:hover:not(:disabled) { opacity: 0.88; background: var(--btn-pri-bg); }
+  .btn-sm { padding: 5px 10px; min-height: 32px; font-size: 0.78rem; }
+
+  /* Mobile Topic Bar */
+  .mobile-topic-bar {
+    display: none;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 9px 12px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
   }
-  .btn-dark-outline:hover { background: var(--black-3); border-color: var(--white); }
+  .mobile-topic-btn {
+    background: var(--btn-pri-bg);
+    color: var(--btn-pri-fg);
+    border: none;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .mobile-active-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 
   /* Layout */
   .layout {
@@ -104,97 +147,59 @@
     margin: 0 auto;
   }
 
-  /* Sidebar (Black) */
+  /* Sidebar / Drawer */
   aside {
-    background: var(--black);
-    color: var(--white);
-    border-right: 1px solid var(--border-dark);
+    background: var(--surface);
+    border-right: 1px solid var(--border);
     padding: 16px;
     display: flex;
     flex-direction: column;
     gap: 10px;
     overflow-y: auto;
-    max-height: calc(100vh - 64px);
+    max-height: calc(100vh - 66px);
     position: sticky;
-    top: 64px;
+    top: 66px;
   }
-  .aside-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
+  .aside-header { display: flex; justify-content: space-between; align-items: center; }
   .aside-title {
     font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: var(--muted-light);
+    color: var(--muted);
     font-weight: 700;
   }
   .close-drawer { display: none; }
   .topic-btn {
     width: 100%;
     text-align: left;
-    background: var(--black-2);
-    border: 1px solid var(--border-dark);
-    color: var(--white);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
     border-radius: 10px;
-    padding: 11px 12px;
+    padding: 10px 12px;
     cursor: pointer;
     transition: 0.15s;
     display: flex;
     flex-direction: column;
     gap: 6px;
   }
-  .topic-btn:hover { border-color: var(--white); }
+  .topic-btn:hover { border-color: var(--strong-border); }
   .topic-btn.active {
-    background: var(--white);
-    color: var(--black);
-    border-color: var(--white);
+    background: var(--btn-pri-bg);
+    color: var(--btn-pri-fg);
+    border-color: var(--btn-pri-bg);
   }
-  .topic-btn.active .topic-meta { color: var(--muted-dark); }
-  .topic-btn.active .bar-bg { background: #d4d4d8; }
-  .topic-btn.active .bar-fill { background: var(--black); }
+  .topic-btn.active .topic-meta { color: var(--btn-pri-fg); opacity: 0.78; }
+  .topic-btn.active .bar-bg { background: rgba(128,128,128,0.35); }
+  .topic-btn.active .bar-fill { background: var(--btn-pri-fg); }
   .topic-top { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 700; gap: 8px; }
-  .topic-meta { display: flex; justify-content: space-between; font-size: 0.74rem; color: var(--muted-light); }
-  .bar-bg { height: 4px; background: var(--black-3); border-radius: 99px; overflow: hidden; }
-  .bar-fill { height: 100%; background: var(--white); transition: width 0.25s; }
+  .topic-meta { display: flex; justify-content: space-between; font-size: 0.74rem; color: var(--muted); }
+  .bar-bg { height: 4px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--text); transition: width 0.25s; }
 
-  /* Mobile Topic Toggle Bar */
-  .mobile-topic-bar {
-    display: none;
-    background: var(--black-2);
-    color: var(--white);
-    padding: 10px 14px;
-    border-bottom: 1px solid var(--border-dark);
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-  .mobile-topic-btn {
-    background: var(--white);
-    color: var(--black);
-    border: none;
-    border-radius: 8px;
-    padding: 8px 12px;
-    font-size: 0.85rem;
-    font-weight: 700;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-shrink: 0;
-  }
-  .mobile-active-label {
-    font-size: 0.82rem;
-    color: var(--muted-light);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  /* Main Area (White) */
+  /* Main Area */
   main {
-    background: var(--white);
+    background: var(--bg);
     padding: 20px 24px 70px;
     display: flex;
     flex-direction: column;
@@ -207,26 +212,26 @@
     justify-content: space-between;
     align-items: center;
     gap: 10px;
-    background: var(--offwhite);
+    background: var(--surface);
     padding: 12px 14px;
     border-radius: 12px;
-    border: 1px solid var(--border-light);
+    border: 1px solid var(--border);
   }
   .filter-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   select {
-    background: var(--white);
-    color: var(--black);
-    border: 1px solid var(--border-light);
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
     border-radius: 8px;
     padding: 7px 10px;
     font-size: 16px;
     min-height: 38px;
   }
 
-  /* Question Number Navigator */
+  /* Question Navigator */
   .q-nav-wrap {
-    background: var(--offwhite);
-    border: 1px solid var(--border-light);
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 12px;
     padding: 10px 12px;
     display: flex;
@@ -239,7 +244,7 @@
     align-items: center;
     font-size: 0.82rem;
     font-weight: 600;
-    color: var(--muted-dark);
+    color: var(--muted);
   }
   .q-grid {
     display: flex;
@@ -253,23 +258,23 @@
     height: 30px;
     padding: 0 7px;
     border-radius: 6px;
-    border: 1px solid var(--border-light);
-    background: var(--white);
-    color: var(--black);
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
     font-size: 0.78rem;
     font-weight: 600;
     cursor: pointer;
     flex-shrink: 0;
   }
-  .q-dot.current { background: var(--black); color: var(--white); border-color: var(--black); }
+  .q-dot.current { background: var(--btn-pri-bg); color: var(--btn-pri-fg); border-color: var(--btn-pri-bg); }
   .q-dot.right { background: var(--green-bg); border-color: var(--green); color: var(--green-text); }
   .q-dot.wrong { background: var(--red-bg); border-color: var(--red); color: var(--red-text); }
-  .q-dot.current.right, .q-dot.current.wrong { box-shadow: 0 0 0 2px var(--black); }
+  .q-dot.current.right, .q-dot.current.wrong { box-shadow: 0 0 0 2px var(--strong-border); }
 
   /* Question Card */
   .card {
-    background: var(--white);
-    border: 1.5px solid var(--black);
+    background: var(--bg);
+    border: 1.5px solid var(--strong-border);
     border-radius: 14px;
     padding: 20px;
     display: flex;
@@ -282,35 +287,35 @@
     font-weight: 700;
     padding: 4px 10px;
     border-radius: 99px;
-    background: var(--black);
-    color: var(--white);
+    background: var(--btn-pri-bg);
+    color: var(--btn-pri-fg);
   }
   .badge-src {
-    background: var(--offwhite);
-    color: var(--black);
-    border: 1px solid var(--border-light);
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
   }
   .ref-box {
-    background: var(--offwhite);
-    border: 1px solid var(--border-light);
-    border-left: 4px solid var(--black);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--strong-border);
     border-radius: 8px;
     padding: 12px 14px;
     font-size: 0.9rem;
-    color: var(--black);
+    color: var(--text);
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
   }
   .ref-box table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.84rem; min-width: 340px; }
-  .ref-box th, .ref-box td { border: 1px solid var(--border-light); padding: 6px 8px; text-align: center; background: var(--white); }
-  .ref-box th { background: var(--black); color: var(--white); }
-  .q-text { font-size: 1.06rem; font-weight: 700; color: var(--black); line-height: 1.5; }
+  .ref-box th, .ref-box td { border: 1px solid var(--border); padding: 6px 8px; text-align: center; background: var(--bg); color: var(--text); }
+  .ref-box th { background: var(--btn-pri-bg); color: var(--btn-pri-fg); }
+  .q-text { font-size: 1.06rem; font-weight: 700; color: var(--text); line-height: 1.5; }
   .options { display: flex; flex-direction: column; gap: 10px; }
   .opt-btn {
     text-align: left;
-    background: var(--white);
-    border: 1.5px solid var(--border-light);
-    color: var(--black);
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    color: var(--text);
     padding: 13px 14px;
     border-radius: 10px;
     font-size: 0.96rem;
@@ -321,16 +326,16 @@
     min-height: 48px;
     transition: 0.12s;
   }
-  .opt-btn:hover:not(:disabled) { border-color: var(--black); background: var(--offwhite); }
+  .opt-btn:hover:not(:disabled) { border-color: var(--strong-border); background: var(--surface); }
   .opt-btn:disabled { cursor: default; }
   .opt-key {
     font-weight: 700;
     min-width: 26px;
     height: 26px;
     border-radius: 6px;
-    background: var(--offwhite);
-    border: 1px solid var(--border-light);
-    color: var(--black);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -338,15 +343,15 @@
     flex-shrink: 0;
   }
   .opt-btn.correct { background: var(--green-bg); border-color: var(--green); color: var(--green-text); }
-  .opt-btn.correct .opt-key { background: var(--green); border-color: var(--green); color: var(--white); }
+  .opt-btn.correct .opt-key { background: var(--green); border-color: var(--green); color: #ffffff; }
   .opt-btn.incorrect { background: var(--red-bg); border-color: var(--red); color: var(--red-text); }
-  .opt-btn.incorrect .opt-key { background: var(--red); border-color: var(--red); color: var(--white); }
+  .opt-btn.incorrect .opt-key { background: var(--red); border-color: var(--red); color: #ffffff; }
 
   .feedback {
     border-radius: 10px;
     padding: 14px 16px;
     font-size: 0.94rem;
-    border: 1.5px solid var(--border-light);
+    border: 1.5px solid var(--border);
     display: none;
     line-height: 1.6;
   }
@@ -364,12 +369,11 @@
   }
   .nav-row .btn { flex: 1; max-width: 180px; min-height: 44px; font-size: 0.92rem; }
 
-  /* Mobile Responsive Rules */
   @media (max-width: 900px) {
     header { padding: 10px 12px; }
-    .brand h1 { font-size: 0.98rem; }
+    .brand h1 { font-size: 0.96rem; }
     .pill { padding: 4px 8px; font-size: 0.74rem; }
-    .mobile-topic-bar { display: flex; position: sticky; top: 82px; z-index: 35; }
+    .mobile-topic-bar { display: flex; }
     .layout { grid-template-columns: 1fr; }
     aside {
       display: none;
@@ -401,8 +405,8 @@
       bottom: 0;
       left: 0;
       right: 0;
-      background: var(--white);
-      border-top: 1.5px solid var(--black);
+      background: var(--bg);
+      border-top: 1.5px solid var(--strong-border);
       padding: 10px 12px;
       margin: 0;
       z-index: 30;
@@ -412,29 +416,32 @@
 </style>
 </head>
 <body>
-<header>
-  <div class="brand">
-    <h1>Exam Prep Dashboard</h1>
-    <p id="subtitle">Loading questions...</p>
-  </div>
-  <div class="stats-bar">
-    <div class="pill"><span>Done:</span><strong id="stat-ans">0/0</strong></div>
-    <div class="pill"><span>Right:</span><strong id="stat-cor">0</strong></div>
-    <div class="pill"><span>Score:</span><strong id="stat-acc">0%</strong></div>
-    <button class="btn btn-dark-outline" onclick="resetAll()">Reset All</button>
-  </div>
-</header>
+<div class="top-sticky">
+  <header>
+    <div class="brand">
+      <h1>Exam Prep Dashboard</h1>
+      <p id="subtitle">Loading questions...</p>
+    </div>
+    <div class="stats-bar">
+      <div class="pill"><span>Done:</span><strong id="stat-ans">0/0</strong></div>
+      <div class="pill"><span>Right:</span><strong id="stat-cor">0</strong></div>
+      <div class="pill"><span>Score:</span><strong id="stat-acc">0%</strong></div>
+      <button class="btn btn-sm" id="theme-btn" onclick="toggleTheme()">🌙 Black</button>
+      <button class="btn btn-sm" onclick="resetAll()">Reset All</button>
+    </div>
+  </header>
 
-<div class="mobile-topic-bar">
-  <button class="mobile-topic-btn" onclick="toggleDrawer(true)">☰ Topics</button>
-  <div class="mobile-active-label" id="mobile-topic-label">All Topics</div>
+  <div class="mobile-topic-bar">
+    <button class="mobile-topic-btn" onclick="toggleDrawer(true)">☰ Topics</button>
+    <div class="mobile-active-label" id="mobile-topic-label">All Topics</div>
+  </div>
 </div>
 
 <div class="layout">
   <aside id="topic-drawer">
     <div class="aside-header">
       <div class="aside-title">Select Topic</div>
-      <button class="btn btn-dark-outline close-drawer" onclick="toggleDrawer(false)">✕ Close</button>
+      <button class="btn btn-sm close-drawer" onclick="toggleDrawer(false)">✕ Close</button>
     </div>
     <div id="topic-list" style="display:flex;flex-direction:column;gap:8px;"></div>
   </aside>
@@ -458,15 +465,15 @@
         </select>
       </div>
       <div class="filter-group">
-        <button class="btn" onclick="clearCurrentAnswer()">Retry Q</button>
-        <button class="btn" onclick="resetCurrentTopic()">Reset Topic</button>
+        <button class="btn btn-sm" onclick="clearCurrentAnswer()">Retry Q</button>
+        <button class="btn btn-sm" onclick="resetCurrentTopic()">Reset Topic</button>
       </div>
     </div>
 
     <div class="q-nav-wrap">
       <div class="q-nav-top">
         <span id="counter-label">Question 1 of 1</span>
-        <button class="btn" style="padding:3px 9px;min-height:26px;font-size:0.74rem;" onclick="toggleGridExpand()" id="expand-grid-btn">Expand</button>
+        <button class="btn btn-sm" style="padding:3px 9px;min-height:26px;font-size:0.74rem;" onclick="toggleGridExpand()" id="expand-grid-btn">Expand</button>
       </div>
       <div class="q-grid" id="q-grid"></div>
     </div>
@@ -509,8 +516,20 @@ const REFS = {
 <script>
 const STORAGE_KEY = "exam_prep_dashboard_v1";
 const LETTERS = ["A","B","C","D","E"];
-let state = { answers: {}, topic: "ALL", idx: 0 };
+let state = { answers: {}, topic: "ALL", idx: 0, theme: "light" };
 let filtered = [];
+
+function applyTheme() {
+  const isDark = state.theme === "dark";
+  document.body.classList.toggle("dark", isDark);
+  document.getElementById("theme-btn").textContent = isDark ? "☀️ White" : "🌙 Black";
+}
+
+function toggleTheme() {
+  state.theme = state.theme === "dark" ? "light" : "dark";
+  applyTheme();
+  saveState();
+}
 
 function toggleDrawer(open) {
   document.getElementById("topic-drawer").classList.toggle("open", open);
@@ -528,11 +547,16 @@ function loadState() {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
     if (saved && saved.answers) state.answers = saved.answers;
     if (saved.topic !== undefined) state.topic = saved.topic;
+    if (saved.theme === "dark" || saved.theme === "light") state.theme = saved.theme;
   } catch (e) {}
 }
 
 function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify({ answers: state.answers, topic: state.topic }));
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({
+    answers: state.answers,
+    topic: state.topic,
+    theme: state.theme
+  }));
 }
 
 function renderStats() {
@@ -628,7 +652,7 @@ function renderGrid() {
 function renderQuestion() {
   const card = document.getElementById("question-card");
   if (!filtered.length) {
-    card.innerHTML = `<p style="color:var(--muted-dark)">No questions match the current filter.</p>`;
+    card.innerHTML = `<p style="color:var(--muted)">No questions match the current filter.</p>`;
     return;
   }
   const q = filtered[state.idx];
@@ -713,6 +737,7 @@ document.addEventListener("keydown", e => {
 });
 
 loadState();
+applyTheme();
 renderStats();
 applyFilters();
 </script>
