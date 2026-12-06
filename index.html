@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Exam Prep Live Dashboard</title>
+<style>
+  :root {
+    --bg: #0f172a; --panel: #1e293b; --panel-2: #273449; --border: #334155;
+    --text: #f1f5f9; --muted: #94a3b8; --accent: #6366f1; --accent-hover: #4f46e5;
+    --green: #10b981; --green-bg: rgba(16,185,129,0.14);
+    --red: #ef4444; --red-bg: rgba(239,68,68,0.14);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.5;
+    min-height: 100vh; display: flex; flex-direction: column;
+  }
+  header {
+    background: var(--panel); border-bottom: 1px solid var(--border);
+    padding: 14px 20px; display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 20;
+  }
+  .brand h1 { font-size: 1.1rem; font-weight: 700; }
+  .brand p { font-size: 0.78rem; color: var(--muted); }
+  .stats-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .pill {
+    background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 12px; font-size: 0.82rem; font-weight: 600;
+  }
+  .pill span { color: var(--muted); font-weight: 400; margin-right: 4px; }
+  .btn {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 12px; font-size: 0.8rem; font-weight: 600;
+    cursor: pointer; transition: 0.15s;
+  }
+  .btn:hover { background: var(--border); }
+  .btn-primary { background: var(--accent); border-color: var(--accent); }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-danger { color: #fca5a5; border-color: rgba(239,68,68,0.4); }
+  .btn-danger:hover { background: var(--red-bg); }
+  .layout {
+    display: grid; grid-template-columns: 300px 1fr; flex: 1;
+    max-width: 1440px; width: 100%; margin: 0 auto;
+  }
+  aside {
+    background: var(--panel); border-right: 1px solid var(--border); padding: 16px;
+    display: flex; flex-direction: column; gap: 10px; overflow-y: auto;
+    max-height: calc(100vh - 68px); position: sticky; top: 68px;
+  }
+  .aside-title {
+    font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--muted); font-weight: 700;
+  }
+  .topic-btn {
+    width: 100%; text-align: left; background: var(--panel-2);
+    border: 1px solid var(--border); color: var(--text); border-radius: 10px;
+    padding: 10px 12px; cursor: pointer; transition: 0.15s;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .topic-btn:hover { border-color: var(--accent); }
+  .topic-btn.active { background: rgba(99,102,241,0.16); border-color: var(--accent); }
+  .topic-top { display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 600; gap: 8px; }
+  .topic-meta { display: flex; justify-content: space-between; font-size: 0.74rem; color: var(--muted); }
+  .bar-bg { height: 4px; background: var(--bg); border-radius: 99px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--green); transition: width 0.25s; }
+  main { padding: 20px 24px 60px; display: flex; flex-direction: column; gap: 16px; }
+  .toolbar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 10px; background: var(--panel); padding: 12px 16px;
+    border-radius: 12px; border: 1px solid var(--border);
+  }
+  .filter-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  select {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 10px; font-size: 0.82rem;
+  }
+  .q-grid {
+    display: flex; flex-wrap: wrap; gap: 6px; background: var(--panel); padding: 12px;
+    border-radius: 12px; border: 1px solid var(--border); max-height: 135px; overflow-y: auto;
+  }
+  .q-dot {
+    min-width: 34px; height: 28px; padding: 0 6px; border-radius: 6px;
+    border: 1px solid var(--border); background: var(--panel-2); color: var(--muted);
+    font-size: 0.75rem; font-weight: 600; cursor: pointer;
+  }
+  .q-dot.current { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(99,102,241,0.45); color: var(--text); }
+  .q-dot.right { background: var(--green-bg); border-color: var(--green); color: #6ee7b7; }
+  .q-dot.wrong { background: var(--red-bg); border-color: var(--red); color: #fca5a5; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 22px; display: flex; flex-direction: column; gap: 16px;
+  }
+  .card-badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .badge {
+    font-size: 0.74rem; font-weight: 700; padding: 4px 10px; border-radius: 99px;
+    background: rgba(99,102,241,0.16); color: #a5b4fc; border: 1px solid rgba(99,102,241,0.35);
+  }
+  .badge-src { background: var(--panel-2); color: var(--muted); border-color: var(--border); }
+  .ref-box {
+    background: var(--bg); border: 1px solid var(--border); border-left: 4px solid var(--accent);
+    border-radius: 8px; padding: 14px; font-size: 0.88rem; color: #cbd5e1; overflow-x: auto;
+  }
+  .ref-box table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.84rem; }
+  .ref-box th, .ref-box td { border: 1px solid var(--border); padding: 6px 10px; text-align: center; }
+  .ref-box th { background: var(--panel-2); color: var(--text); }
+  .q-text { font-size: 1.05rem; font-weight: 600; color: var(--text); }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .opt-btn {
+    text-align: left; background: var(--panel-2); border: 1px solid var(--border);
+    color: var(--text); padding: 12px 15px; border-radius: 10px; font-size: 0.94rem;
+    cursor: pointer; display: flex; align-items: flex-start; gap: 10px; transition: 0.15s;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--accent); background: #2e3d57; }
+  .opt-btn:disabled { cursor: default; }
+  .opt-key {
+    font-weight: 700; min-width: 24px; height: 24px; border-radius: 6px;
+    background: var(--bg); display: inline-flex; align-items: center;
+    justify-content: center; font-size: 0.8rem; flex-shrink: 0;
+  }
+  .opt-btn.correct { background: var(--green-bg); border-color: var(--green); }
+  .opt-btn.correct .opt-key { background: var(--green); color: #052e16; }
+  .opt-btn.incorrect { background: var(--red-bg); border-color: var(--red); }
+  .opt-btn.incorrect .opt-key { background: var(--red); color: #450a0a; }
+  .feedback { border-radius: 10px; padding: 14px 16px; font-size: 0.92rem; border: 1px solid var(--border); display: none; }
+  .feedback.show { display: block; }
+  .feedback.right { background: var(--green-bg); border-color: var(--green); }
+  .feedback.wrong { background: var(--red-bg); border-color: var(--red); }
+  .feedback-title { font-weight: 700; margin-bottom: 6px; font-size: 0.96rem; }
+  .nav-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 6px; }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    aside { position: static; max-height: none; border-right: none; border-bottom: 1px solid var(--border); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>Exam Prep Live Dashboard</h1>
+    <p id="subtitle">Loading questions...</p>
+  </div>
+  <div class="stats-bar">
+    <div class="pill"><span>Answered:</span><strong id="stat-ans">0 / 0</strong></div>
+    <div class="pill"><span>Correct:</span><strong id="stat-cor">0</strong></div>
+    <div class="pill"><span>Accuracy:</span><strong id="stat-acc">0%</strong></div>
+    <button class="btn" onclick="exportProgress()">Export Progress</button>
+    <button class="btn" onclick="document.getElementById('importFile').click()">Import</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importProgress(event)" />
+    <button class="btn btn-danger" onclick="resetAll()">Reset All</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside>
+    <div class="aside-title">Topics</div>
+    <div id="topic-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+  </aside>
+
+  <main>
+    <div class="toolbar">
+      <div class="filter-group">
+        <label style="font-size:0.8rem;color:var(--muted)">Source:</label>
+        <select id="srcFilter" onchange="applyFilters()">
+          <option value="ALL">All Sources</option>
+          <option value="Percentages PDF">Percentages PDF</option>
+          <option value="Ratio & Proportion PDF">Ratio & Proportion PDF</option>
+          <option value="Probability PDF">Probability PDF</option>
+          <option value="SECP Mock-Exam 2">SECP Mock-Exam 2</option>
+          <option value="Workforce Mock">Workforce Mock Exam</option>
+        </select>
+        <label style="font-size:0.8rem;color:var(--muted)">Status:</label>
+        <select id="statusFilter" onchange="applyFilters()">
+          <option value="ALL">All Questions</option>
+          <option value="UNANSWERED">Unanswered Only</option>
+          <option value="WRONG">Incorrect (Review)</option>
+          <option value="RIGHT">Correct Only</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <button class="btn" onclick="clearCurrentAnswer()">Retry Question</button>
+        <button class="btn" onclick="resetCurrentTopic()">Reset Topic</button>
+        <span id="counter-label" style="font-size:0.84rem;color:var(--muted);font-weight:600;"></span>
+      </div>
+    </div>
+
+    <div class="q-grid" id="q-grid"></div>
+    <div class="card" id="question-card"></div>
+  </main>
+</div>
+
+<script>
+window.QUESTIONS = [];
+const TOPICS = [
+  "Percentages, Profit & Loss",
+  "Ratio & Proportion",
+  "Probability",
+  "Banking Math & Finance",
+  "Word Problems, Algebra & Geometry",
+  "Data Interpretation",
+  "Banking Ethics, AML & Situational",
+  "Verbal & Critical Reasoning",
+  "Logical & Abstract Reasoning",
+  "Error Checking & Detail"
+];
+const REFS = {
+  tbl: `<strong>Section B: Data Interpretation Table (All figures in ₦ million)</strong>
+  <table>
+    <tr><th>Branch</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th></tr>
+    <tr><td>Lagos</td><td>120</td><td>150</td><td>180</td><td>210</td></tr>
+    <tr><td>Abuja</td><td>100</td><td>125</td><td>150</td><td>175</td></tr>
+    <tr><td>Ibadan</td><td>80</td><td>100</td><td>120</td><td>140</td></tr>
+    <tr><td>Kano</td><td>90</td><td>108</td><td>126</td><td>144</td></tr>
+    <tr><td>Enugu</td><td>110</td><td>121</td><td>145</td><td>165</td></tr>
+  </table>`,
+  p1: `<strong>Passage 1: Organisational Performance</strong><br>Organisations frequently invest in technology to improve efficiency and reduce operating costs. However, technology alone does not guarantee improved performance. Employees must understand how to use new systems, management must establish clear implementation objectives, and processes must be reviewed regularly. An organisation that introduces sophisticated software without adequately training its workforce may experience reduced productivity rather than improvement.`,
+  p2: `<strong>Passage 2: Customer Relationships</strong><br>Customer loyalty is not established through occasional promotional offers alone. It develops through consistent service delivery, trust and the organisation's ability to respond effectively to customer needs. Customers may initially be attracted by lower prices, but poor complaint resolution can weaken their confidence. Businesses that monitor customer feedback and use it to improve their services are more likely to maintain long-term relationships.`,
+  p3: `<strong>Passage 3: Employee Development</strong><br>Graduate trainee programmes expose new employees to different organisational functions while developing professional capabilities. Although academic qualifications provide evidence of theoretical knowledge, they do not necessarily demonstrate an individual's ability to solve practical problems, collaborate effectively or make sound decisions under pressure. Many organisations therefore combine classroom learning with practical assignments and performance evaluations.`
+};
+</script>
+<script src="questions-part1.js"></script>
+<script src="questions-part2.js"></script>
+<script>
+const STORAGE_KEY = "exam_prep_dashboard_v1";
+const LETTERS = ["A","B","C","D","E"];
+let state = { answers: {}, topic: "ALL", idx: 0 };
+let filtered = [];
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    if (saved && saved.answers) state.answers = saved.answers;
+    if (saved.topic !== undefined) state.topic = saved.topic;
+  } catch (e) {}
+}
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ answers: state.answers, topic: state.topic }));
+}
+
+function renderStats() {
+  const total = QUESTIONS.length;
+  let ans = 0, cor = 0;
+  for (const q of QUESTIONS) {
+    const picked = state.answers[q[0]];
+    if (picked !== undefined) {
+      ans++;
+      if (picked === q[5]) cor++;
+    }
+  }
+  document.getElementById("stat-ans").textContent = `${ans} / ${total}`;
+  document.getElementById("stat-cor").textContent = cor;
+  document.getElementById("stat-acc").textContent = ans ? `${Math.round((cor / ans) * 100)}%` : "0%";
+  document.getElementById("subtitle").textContent = `${total} Verified Questions · Segmented Topic by Topic · Auto-Saved`;
+}
+
+function renderTopics() {
+  const list = document.getElementById("topic-list");
+  list.innerHTML = "";
+  const makeBtn = (key, label, items) => {
+    let ans = 0, cor = 0;
+    for (const q of items) {
+      const p = state.answers[q[0]];
+      if (p !== undefined) { ans++; if (p === q[5]) cor++; }
+    }
+    const pct = items.length ? Math.round((ans / items.length) * 100) : 0;
+    const acc = ans ? Math.round((cor / ans) * 100) : 0;
+    const btn = document.createElement("button");
+    btn.className = "topic-btn" + (state.topic === key ? " active" : "");
+    btn.innerHTML = `
+      <div class="topic-top"><span>${label}</span><span>${ans}/${items.length}</span></div>
+      <div class="topic-meta"><span>${ans ? acc + "% accuracy" : "Not started"}</span><span>${pct}% done</span></div>
+      <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>`;
+    btn.onclick = () => { state.topic = key; state.idx = 0; saveState(); applyFilters(); };
+    list.appendChild(btn);
+  };
+  makeBtn("ALL", "All Topics", QUESTIONS);
+  TOPICS.forEach((name, tIdx) => {
+    const items = QUESTIONS.filter(q => q[1] === tIdx);
+    if (items.length) makeBtn(tIdx, `${tIdx + 1}. ${name}`, items);
+  });
+}
+
+function applyFilters() {
+  const src = document.getElementById("srcFilter").value;
+  const status = document.getElementById("statusFilter").value;
+  filtered = QUESTIONS.filter(q => {
+    if (state.topic !== "ALL" && q[1] !== state.topic) return false;
+    if (src !== "ALL" && q[2] !== src) return false;
+    const p = state.answers[q[0]];
+    if (status === "UNANSWERED" && p !== undefined) return false;
+    if (status === "WRONG" && (p === undefined || p === q[5])) return false;
+    if (status === "RIGHT" && p !== q[5]) return false;
+    return true;
+  });
+  if (state.idx >= filtered.length) state.idx = Math.max(0, filtered.length - 1);
+  renderTopics();
+  renderGrid();
+  renderQuestion();
+}
+
+function renderGrid() {
+  const grid = document.getElementById("q-grid");
+  grid.innerHTML = "";
+  filtered.forEach((q, i) => {
+    const p = state.answers[q[0]];
+    const dot = document.createElement("button");
+    dot.className = "q-dot" +
+      (i === state.idx ? " current" : "") +
+      (p !== undefined ? (p === q[5] ? " right" : " wrong") : "");
+    dot.textContent = i + 1;
+    dot.onclick = () => { state.idx = i; renderGrid(); renderQuestion(); };
+    grid.appendChild(dot);
+  });
+  document.getElementById("counter-label").textContent =
+    filtered.length ? `Question ${state.idx + 1} of ${filtered.length}` : "0 matching questions";
+}
+
+function renderQuestion() {
+  const card = document.getElementById("question-card");
+  if (!filtered.length) {
+    card.innerHTML = `<p style="color:var(--muted)">No questions match the current filter.</p>`;
+    return;
+  }
+  const q = filtered[state.idx];
+  const [id, tIdx, src, text, opts, correctIdx, exp, refKey] = q;
+  const picked = state.answers[id];
+  const answered = picked !== undefined;
+
+  let html = `
+    <div class="card-badges">
+      <span class="badge">${TOPICS[tIdx]}</span>
+      <span class="badge badge-src">${src}</span>
+      <span class="badge badge-src">#${id}</span>
+    </div>`;
+  if (refKey && REFS[refKey]) html += `<div class="ref-box">${REFS[refKey]}</div>`;
+  html += `<div class="q-text">${text}</div><div class="options">`;
+
+  opts.forEach((opt, i) => {
+    let cls = "opt-btn";
+    if (answered) {
+      if (i === correctIdx) cls += " correct";
+      else if (i === picked) cls += " incorrect";
+    }
+    html += `<button class="${cls}" ${answered ? "disabled" : ""} onclick="selectOption(${i})">
+      <span class="opt-key">${LETTERS[i]}</span><span>${opt}</span></button>`;
+  });
+
+  const isRight = picked === correctIdx;
+  html += `</div>
+    <div class="feedback ${answered ? "show " + (isRight ? "right" : "wrong") : ""}">
+      <div class="feedback-title">${answered ? (isRight ? "Correct!" : `Incorrect — Correct Answer: ${LETTERS[correctIdx]}`) : ""}</div>
+      <div>${exp}</div>
+    </div>
+    <div class="nav-row">
+      <button class="btn" ${state.idx === 0 ? "disabled" : ""} onclick="move(-1)">← Previous</button>
+      <button class="btn btn-primary" ${state.idx >= filtered.length - 1 ? "disabled" : ""} onclick="move(1)">Next →</button>
+    </div>`;
+  card.innerHTML = html;
+}
+
+function selectOption(optIdx) {
+  const q = filtered[state.idx];
+  state.answers[q[0]] = optIdx;
+  saveState();
+  renderStats();
+  renderTopics();
+  renderGrid();
+  renderQuestion();
+}
+
+function move(delta) {
+  const next = state.idx + delta;
+  if (next >= 0 && next < filtered.length) {
+    state.idx = next;
+    renderGrid();
+    renderQuestion();
+  }
+}
+
+function clearCurrentAnswer() {
+  if (!filtered.length) return;
+  delete state.answers[filtered[state.idx][0]];
+  saveState(); renderStats(); applyFilters();
+}
+
+function resetCurrentTopic() {
+  const target = state.topic === "ALL" ? QUESTIONS : QUESTIONS.filter(q => q[1] === state.topic);
+  if (!confirm("Reset progress for the selected topic?")) return;
+  target.forEach(q => delete state.answers[q[0]]);
+  saveState(); renderStats(); applyFilters();
+}
+
+function resetAll() {
+  if (!confirm("Reset ALL saved progress across every topic?")) return;
+  state.answers = {};
+  saveState(); renderStats(); applyFilters();
+}
+
+function exportProgress() {
+  const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), answers: state.answers }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "exam_progress.json";
+  a.click();
+}
+
+function importProgress(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const data = JSON.parse(r.result);
+      if (data && data.answers) {
+        state.answers = data.answers;
+        saveState(); renderStats(); applyFilters();
+      }
+    } catch (e) { alert("Invalid progress file."); }
+  };
+  r.readAsText(file);
+}
+
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft") move(-1);
+  else if (e.key === "ArrowRight") move(1);
+});
+
+loadState();
+renderStats();
+applyFilters();
+</script>
+</body>
+</html>
